@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard | Futsalizz Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: { slate: { 950: '#020617' } }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-lime-400 selection:text-slate-950 transition-colors duration-300">
+
+  <canvas id="waveEffectCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
+
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-[100] hidden items-center gap-3 px-4 py-3 rounded-xl bg-slate-900 border border-lime-400/50 text-slate-100 shadow-2xl">
+    <span class="w-2.5 h-2.5 rounded-full bg-lime-400 animate-pulse"></span>
+    <span id="toastMessage" class="text-sm font-medium">Action completed successfully.</span>
+  </div>
+
+  <!-- ================= COMPACT TOP-STRIP HEADER ================= -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <button type="button" onclick="openProfileModal()" class="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-lime-400/50 transition group">
+        <span class="w-6 h-6 rounded-full bg-lime-400/20 text-lime-400 flex items-center justify-center text-xs font-bold">⚡</span>
+        <span id="headerAdminName" class="text-xs sm:text-sm font-semibold text-slate-200 group-hover:text-white">Futsalizz Coach</span>
+      </button>
+
+      <!-- Center: Transparent Logo + FUTSALIZZ (Klik bawa ke Dashboard) -->
+      <a href="dashboard.html" class="flex items-center gap-2.5 select-none cursor-pointer hover:opacity-90 transition" title="Back to Dashboard">
+        <div class="w-10 h-10 flex items-center justify-center">
+          <img src="logo.png" alt="Futsalizz Logo" class="futsalizz-transparent-logo w-10 h-10 object-contain" />
+        </div>
+        <span class="text-lg sm:text-xl font-black tracking-wider italic uppercase text-white">FUTSAL<span class="text-lime-400">IZZ</span></span>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel" class="hidden sm:inline">Dark Mode</span>
+        </button>
+        <button type="button" onclick="handleLogout()" class="px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-rose-500/20 border border-slate-800 hover:border-rose-500/50 text-xs font-semibold text-slate-300 hover:text-rose-300 transition">
+          Sign Out
+        </button>
+      </div>
+    </div>
+
+    <div class="h-[2px] w-full bg-gradient-to-r from-transparent via-lime-400 to-transparent"></div>
+
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-center gap-5 sm:gap-10 h-11 text-xs sm:text-sm font-semibold">
+      <a href="dashboard.html" class="h-full flex items-center border-b-2 border-lime-400 text-lime-400 transition">Dashboard</a>
+      <a href="products.html" class="h-full flex items-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">Shoe Catalog</a>
+      <a href="orders.html" class="h-full flex items-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">Track Orders</a>
+      <a href="about.html" class="h-full flex items-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">About</a>
+    </nav>
+  </header>
+
+  <!-- ================= MAIN CONTENT: DASHBOARD ================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 relative z-10">
+
+    <!-- Pitch Hero Banner dengan Latar Belakang Gambar Futsal (Lebih Jelas) -->
+    <div class="bento-card relative rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8 overflow-hidden">
+      <!-- Gambar Latar Belakang Bola & Gelanggang Futsal -->
+      <img 
+        src="banner-futsal.jpg" 
+        alt="Futsal Court Action" 
+        class="hero-banner-bg-img absolute inset-0 w-full h-full object-cover object-center opacity-65 pointer-events-none select-none" 
+      />
+      <!-- Lapisan Kecerunan: Gelap di kiri (untuk teks), cerah di kanan (supaya bola jelas) -->
+      <div class="hero-banner-overlay absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/55 to-transparent pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-2xl">
+        <p class="text-[11px] font-bold tracking-widest uppercase text-lime-400 mb-2">FUTSALIZZ MATCHDAY ANALYTICS • DEC 2026</p>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white uppercase">STORE PERFORMANCE &amp; SCOREBOARD</h1>
+        <p class="text-sm text-slate-300 mt-2">Track monthly futsal boot sales, top-performing brands, and court vs. turf outsole demand in real time.</p>
+        <div class="flex flex-wrap items-center gap-3 mt-5">
+          <a href="products.html" class="px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs sm:text-sm transition shadow-lg shadow-lime-400/20">
+            Browse Shoe Catalog
+          </a>
+          <a href="orders.html" class="px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs sm:text-sm transition">
+            Track Orders
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bento-card rounded-2xl bg-slate-900/90 border border-slate-800 p-5 flex items-start justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-400">Monthly Revenue:</p>
+          <h2 id="kpiRevenue" class="text-2xl font-black text-white mt-1">RM 20,075</h2>
+          <span class="inline-block mt-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">+14.2% vs last month</span>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-lime-400/15 border border-lime-400/30 text-lime-400 flex items-center justify-center font-bold">⚡</div>
+      </div>
+
+      <div class="bento-card rounded-2xl bg-slate-900/90 border border-lime-400/60 p-5 flex items-start justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-400">Pairs Sold:</p>
+          <h2 id="kpiPairs" class="text-2xl font-black text-white mt-1">56 Pairs</h2>
+          <span id="kpiAvgPrice" class="inline-block mt-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-lime-400/15 text-lime-300 border border-lime-400/30">Avg. RM 358 / pair</span>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-lime-400/15 border border-lime-400/30 text-lime-400 flex items-center justify-center font-bold">👟</div>
+      </div>
+
+      <div class="bento-card rounded-2xl bg-slate-900/90 border border-slate-800 p-5 flex items-start justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-400">Top Selling Brand:</p>
+          <h2 id="kpiTopBrand" class="text-2xl font-black text-white mt-1">Nike Futsal</h2>
+          <span class="inline-block mt-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Hero: Lunar Gato II</span>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-400 flex items-center justify-center font-bold">🏆</div>
+      </div>
+
+      <div class="bento-card rounded-2xl bg-slate-900/90 border border-slate-800 p-5 flex items-start justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-400">Low Stock Alerts:</p>
+          <h2 id="kpiLowStock" class="text-2xl font-black text-white mt-1">3 Models</h2>
+          <span class="inline-block mt-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">Restock required soon</span>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-orange-500/15 border border-orange-500/30 text-orange-400 flex items-center justify-center font-bold">🔥</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div class="bento-card lg:col-span-2 rounded-2xl bg-slate-900/90 border border-slate-800 p-6 flex flex-col justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-white">FUTSAL SHOE REVENUE BY BRAND (RM)</h3>
+            <p class="text-xs text-slate-400">Monthly revenue breakdown across top futsal brands</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="chartTotalBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-lime-400/15 text-lime-400 border border-lime-400/30">Total: RM 20,075</span>
+            <button type="button" onclick="openAnalyticsReport()" class="px-3.5 py-1.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs transition flex items-center gap-1.5 shadow-md shadow-cyan-400/20">
+              <span>📄</span> View Sales Analysis &amp; Print PDF
+            </button>
+          </div>
+        </div>
+        <div class="relative h-64 w-full">
+          <canvas id="brandRevenueChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bento-card rounded-2xl bg-slate-900/90 border border-slate-800 p-6 flex flex-col justify-between">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-white">OUTSOLE TYPE DEMAND (%)</h3>
+          <p class="text-xs text-slate-400">Court (IC) vs. Turf (TF) preference</p>
+        </div>
+        <div class="relative h-52 w-full my-3 flex items-center justify-center">
+          <canvas id="outsoleDemandChart"></canvas>
+        </div>
+        <div class="flex items-center justify-center gap-5 text-xs font-semibold text-slate-300 pt-2 border-t border-slate-800">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-lime-400"></span> Indoor Court (IC)</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Turf Outsole (TF)</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="border-t border-slate-800/80 bg-slate-950/90 py-5 mt-10 relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <a href="dashboard.html" class="flex items-center gap-2 hover:opacity-90 transition">
+        <img src="logo.png" alt="Futsalizz Logo" class="futsalizz-transparent-logo w-7 h-7 object-contain" />
+        <span class="font-bold text-slate-200">FUTSALIZZ ADMIN</span>
+        <span>• Matchday Store Operations</span>
+      </a>
+      <p>© 2026 Futsalizz Malaysia. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- ================= MODAL: ADMIN ACCOUNT DETAILS & CHANGE PASSWORD ================= -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-5">
+      <div class="flex items-center gap-3.5 pb-4 border-b border-slate-800">
+        <div class="w-12 h-12 flex items-center justify-center shrink-0">
+          <img src="logo.png" alt="Futsalizz Logo" class="futsalizz-transparent-logo w-12 h-12 object-contain" />
+        </div>
+        <div>
+          <h3 class="text-base font-extrabold text-white">Futsalizz Squad Manager</h3>
+          <p id="modalRoleSubtitle" class="text-xs text-slate-400">Futsalizz Coach</p>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">Admin Account Details</h4>
+        <div class="space-y-2.5 text-xs sm:text-sm">
+          <div class="flex justify-between py-1.5 border-b border-slate-800/70">
+            <span class="text-slate-400">Full Name</span>
+            <span id="profileFullName" class="font-semibold text-white">Futsalizz Coach</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-800/70">
+            <span class="text-slate-400">Email Address</span>
+            <span id="profileEmail" class="font-semibold text-white">admin@futsalizz.my</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-800/70">
+            <span class="text-slate-400">Session Status</span>
+            <span class="font-semibold text-emerald-400 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Active Session</span>
+          </div>
+          <div class="flex justify-between py-1.5">
+            <span class="text-slate-400">Theme Mode</span>
+            <span id="profileThemeStatus" class="font-semibold text-white">Dark Mode</span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="toggleChangePwdBtn" onclick="toggleChangePasswordForm()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-bold text-white transition">
+        Change Password
+      </button>
+
+      <form id="changePasswordForm" onsubmit="handleChangePassword(event)" class="hidden space-y-3 pt-2 border-t border-slate-800">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Current Password</label>
+          <div class="relative">
+            <input type="password" id="currentPasswordInput" required placeholder="Enter current password" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 pr-10 text-xs text-white focus:border-lime-400 focus:outline-none" />
+            <button type="button" onclick="togglePasswordField('currentPasswordInput', this)" class="absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-lime-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">New Password</label>
+          <div class="relative">
+            <input type="password" id="newPasswordInput" required minlength="6" placeholder="Minimum 6 characters" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 pr-10 text-xs text-white focus:border-lime-400 focus:outline-none" />
+            <button type="button" onclick="togglePasswordField('newPasswordInput', this)" class="absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-lime-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Confirm New Password</label>
+          <div class="relative">
+            <input type="password" id="confirmNewPasswordInput" required minlength="6" placeholder="Re-enter new password" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 pr-10 text-xs text-white focus:border-lime-400 focus:outline-none" />
+            <button type="button" onclick="togglePasswordField('confirmNewPasswordInput', this)" class="absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-lime-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <p id="pwdFeedback" class="text-xs hidden"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold text-xs transition">Update Password</button>
+      </form>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+        <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">Close</button>
+        <button type="button" onclick="handleLogout()" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-semibold text-rose-300 transition">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SALES ANALYSIS & PRINT PDF ================= -->
+  <div id="analyticsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div id="printableReportArea" class="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between border-b border-slate-800 pb-4">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-widest text-lime-400">FUTSALIZZ OFFICIAL REPORT • DEC 2026</p>
+          <h3 class="text-xl font-black text-white mt-0.5">Monthly Sales Performance Analysis</h3>
+        </div>
+        <button type="button" onclick="closeAnalyticsReport()" class="no-print text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+          <p class="text-[11px] text-slate-400 uppercase">Total Revenue</p>
+          <p id="reportTotalRev" class="text-lg font-black text-lime-400 mt-1">RM 20,075</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+          <p class="text-[11px] text-slate-400 uppercase">Total Pairs Sold</p>
+          <p id="reportTotalPairs" class="text-lg font-black text-white mt-1">56 Pairs</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+          <p class="text-[11px] text-slate-400 uppercase">Outsole Split</p>
+          <p id="reportOutsoleSplit" class="text-sm font-black text-cyan-400 mt-1.5">74% IC / 26% TF</p>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Brand Revenue Breakdown</h4>
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400">
+              <th class="py-2">Brand</th>
+              <th class="py-2">Hero Model</th>
+              <th class="py-2 text-right">Pairs Sold</th>
+              <th class="py-2 text-right">Revenue (RM)</th>
+            </tr>
+          </thead>
+          <tbody id="reportBrandTable" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
+        </table>
+      </div>
+
+      <div class="no-print flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+        <button type="button" onclick="closeAnalyticsReport()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">Close</button>
+        <button type="button" onclick="printSalesPDF()" class="px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-lg shadow-lime-400/20">
+          <span>🖨️</span> Print / Save as PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="wave-effect.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

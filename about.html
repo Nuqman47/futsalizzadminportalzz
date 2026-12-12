@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us | Futsalizz Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: { slate: { 950: '#020617' } }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-lime-400 selection:text-slate-950 transition-colors duration-300">
+
+  <!-- Interactive Wave Effect Canvas -->
+  <canvas id="waveEffectCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-[100] hidden items-center gap-3 px-4 py-3 rounded-xl bg-slate-900 border border-lime-400/50 text-slate-100 shadow-2xl">
+    <span class="w-2.5 h-2.5 rounded-full bg-lime-400 animate-pulse"></span>
+    <span id="toastMessage" class="text-sm font-medium">Action completed successfully.</span>
+  </div>
+
+  <!-- ================= COMPACT TOP-STRIP HEADER ================= -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Left: Admin Profile Pill -->
+      <a href="dashboard.html" class="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-lime-400/50 transition group">
+        <span class="w-6 h-6 rounded-full bg-lime-400/20 text-lime-400 flex items-center justify-center text-xs font-bold">⚡</span>
+        <span id="headerAdminName" class="text-xs sm:text-sm font-semibold text-slate-200 group-hover:text-white">Futsalizz Coach</span>
+      </a>
+
+      <!-- Center: Transparent Logo + FUTSALIZZ (Klik bawa ke Dashboard) -->
+      <a href="dashboard.html" class="flex items-center gap-2.5 select-none cursor-pointer hover:opacity-90 transition" title="Back to Dashboard">
+        <div class="w-10 h-10 flex items-center justify-center">
+          <img src="logo.png" alt="Futsalizz Logo" class="futsalizz-transparent-logo w-10 h-10 object-contain" />
+        </div>
+        <span class="text-lg sm:text-xl font-black tracking-wider italic uppercase text-white">FUTSAL<span class="text-lime-400">IZZ</span></span>
+      </a>
+
+      <!-- Right: Theme Toggle & Sign Out -->
+      <div class="flex items-center gap-2">
+        <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel" class="hidden sm:inline">Dark Mode</span>
+        </button>
+        <button type="button" onclick="handleLogout()" class="px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-rose-500/20 border border-slate-800 hover:border-rose-500/50 text-xs font-semibold text-slate-300 hover:text-rose-300 transition">
+          Sign Out
+        </button>
+      </div>
+    </div>
+
+    <!-- Lime Accent Line -->
+    <div class="h-[2px] w-full bg-gradient-to-r from-transparent via-lime-400 to-transparent"></div>
+
+    <!-- Sub-Navigation Links (About di hujung sekali) -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-center gap-5 sm:gap-10 h-11 text-xs sm:text-sm font-semibold">
+      <a href="dashboard.html" class="h-full flex items-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">Dashboard</a>
+      <a href="products.html" class="h-full flex items-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">Shoe Catalog</a>
+      <a href="orders.html" class="h-full flex items-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">Track Orders</a>
+      <a href="about.html" class="h-full flex items-center border-b-2 border-lime-400 text-lime-400 transition">About</a>
+    </nav>
+  </header>
+
+  <!-- ================= MAIN CONTENT: ABOUT FUTSALIZZ ================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 relative z-10">
+
+    <!-- Hero Story Banner -->
+    <div class="bento-card relative rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 via-emerald-950/40 to-slate-900 p-6 sm:p-10 overflow-hidden">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-8 relative z-10">
+        <div class="max-w-2xl space-y-3">
+          <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold tracking-widest uppercase bg-lime-400/15 text-lime-400 border border-lime-400/30">
+            ESTABLISHED 2026 • SHAH ALAM, MALAYSIA
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white uppercase leading-tight">
+            BORN ON THE COURT. BUILT FOR <span class="text-lime-400">MATCHDAY SPEED.</span>
+          </h1>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Founded in <strong>2026</strong>, <strong>Futsalizz Malaysia</strong> began with a clear mission: to equip local street ballers, university squads, and semi-pro futsal athletes with authentic, high-traction indoor court (IC) and turf (TF) boots without the guesswork.
+          </p>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            From tight sole-roll control on polished parquet floors to explosive acceleration on synthetic turf, every pair in our catalog is curated and tested by players who live for the 40-minute game.
+          </p>
+        </div>
+
+        <!-- Emblem Showcase Box -->
+        <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-2xl bg-slate-950/70 border border-slate-800 flex flex-col items-center justify-center p-4 shrink-0">
+          <img src="logo.png" alt="Futsalizz Official Crest" class="futsalizz-transparent-logo w-12 h-12 object-contain mb-5" />
+          <span class="text-xs font-black tracking-widest uppercase text-white mt-3">FUTSAL<span class="text-lime-400">IZZ</span> HQ</span>
+          <span class="text-[10px] text-slate-400 mt-0.5">Est. 2026 • Official Store</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inside Futsalizz Photo Gallery -->
+    <div class="bento-card rounded-2xl border border-slate-800 bg-slate-900/90 p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+        <div>
+          <p class="text-[11px] font-bold tracking-widest uppercase text-lime-400">INSIDE FUTSALIZZ</p>
+          <h2 class="text-lg sm:text-xl font-black text-white uppercase mt-0.5">Our Store, Court &amp; Gear</h2>
+        </div>
+        <span class="text-xs text-slate-400">Shah Alam Flagship &amp; Matchday Community</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="group relative h-56 sm:h-64 rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+          <img src="about-store.jpg" alt="Futsalizz Shoe Rack Display" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
+          <div class="absolute bottom-3 left-3.5 right-3.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-lime-400">Flagship Wall</span>
+            <p class="text-sm font-bold text-white">Curated IC &amp; TF Collection</p>
+          </div>
+        </div>
+
+        <div class="group relative h-56 sm:h-64 rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+          <img src="about-match.jpg" alt="Futsal Court Action" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
+          <div class="absolute bottom-3 left-3.5 right-3.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Matchday Tested</span>
+            <p class="text-sm font-bold text-white">Built for High-Tempo Courts</p>
+          </div>
+        </div>
+
+        <div class="group relative h-56 sm:h-64 rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+          <img src="about-shoe.jpg" alt="Desporte Futsal Boot and Ball" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
+          <div class="absolute bottom-3 left-3.5 right-3.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Pro Touch</span>
+            <p class="text-sm font-bold text-white">Authentic Brands &amp; Outsoles</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Company Highlights Bento Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="bento-card rounded-2xl bg-slate-900/90 border border-slate-800 p-6 space-y-2.5">
+        <div class="w-10 h-10 rounded-xl bg-lime-400/15 border border-lime-400/30 text-lime-400 flex items-center justify-center font-bold text-lg">⚡</div>
+        <h2 class="text-base font-extrabold uppercase text-white">100% Authentic Footwear</h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          We partner directly with trusted distributors across Southeast Asia and Japan to bring genuine Nike, Joma, Mizuno, Desporte, Munich, and Pan futsal boots straight to Malaysian players.
+        </p>
+      </div>
+
+      <div class="bento-card rounded-2xl bg-slate-900/90 border border-slate-800 p-6 space-y-2.5">
+        <div class="w-10 h-10 rounded-xl bg-cyan-400/15 border border-cyan-400/30 text-cyan-400 flex items-center justify-center font-bold text-lg">🎯</div>
+        <h2 class="text-base font-extrabold uppercase text-white">Court &amp; Turf Specialists</h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Whether you play pivot, ala, fixo, or goalkeeper, our sizing and outsole specialists match your playstyle with the right non-marking gum rubber (IC) or multi-stud turf (TF) grip.
+        </p>
+      </div>
+
+      <div class="bento-card rounded-2xl bg-slate-900/90 border border-slate-800 p-6 space-y-2.5">
+        <div class="w-10 h-10 rounded-xl bg-emerald-400/15 border border-emerald-400/30 text-emerald-400 flex items-center justify-center font-bold text-lg">🚀</div>
+        <h2 class="text-base font-extrabold uppercase text-white">Same-Day Matchday Dispatch</h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Tournaments wait for no one. Orders confirmed before 3:00 PM are packed and dispatched the same day from our Shah Alam hub with live tracking updates.
+        </p>
+      </div>
+    </div>
+
+    <!-- Journey & Store Operations Strip -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="bento-card rounded-2xl bg-slate-900/90 border border-slate-800 p-6 space-y-4">
+        <h3 class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-white">OUR 2026 MILESTONES</h3>
+        <div class="space-y-3 text-xs sm:text-sm">
+          <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex items-start gap-3">
+            <span class="px-2 py-0.5 rounded bg-lime-400 text-slate-950 font-black text-[11px] shrink-0">Q1 2026</span>
+            <p class="text-slate-300"><strong class="text-white">Futsalizz Founded:</strong> Launched in Shah Alam as a dedicated futsal footwear boutique serving Klang Valley leagues.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex items-start gap-3">
+            <span class="px-2 py-0.5 rounded bg-cyan-400 text-slate-950 font-black text-[11px] shrink-0">Q3 2026</span>
+            <p class="text-slate-300"><strong class="text-white">Pro Brand Expansion:</strong> Added Japanese craftsmanship lines including Mizuno Morelia Sala and Desporte Sao Luis.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex items-start gap-3">
+            <span class="px-2 py-0.5 rounded bg-emerald-400 text-slate-950 font-black text-[11px] shrink-0">Q4 2026</span>
+            <p class="text-slate-300"><strong class="text-white">Digital Command Portal:</strong> Deployed the Futsalizz Admin System for real-time inventory, analytics, and order dispatch.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-card rounded-2xl bg-slate-900/90 border border-slate-800 p-6 flex flex-col justify-between space-y-4">
+        <div class="space-y-3">
+          <h3 class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-white">HEADQUARTERS &amp; CONTACT</h3>
+          <p class="text-xs sm:text-sm text-slate-300">
+            Have a team bulk order or tournament sponsorship inquiry? Reach out to our matchday operations desk.
+          </p>
+          <div class="space-y-2 text-xs sm:text-sm pt-2">
+            <div class="flex justify-between py-2 border-b border-slate-800/80">
+              <span class="text-slate-400">Flagship Hub</span>
+              <span class="font-semibold text-white">Seksyen 7, Shah Alam, Selangor</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-slate-800/80">
+              <span class="text-slate-400">Official Support Email</span>
+              <span class="font-semibold text-lime-400">admin@futsalizz.my</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-slate-800/80">
+              <span class="text-slate-400">Operating Hours</span>
+              <span class="font-semibold text-white">Daily • 10:00 AM – 10:00 PM</span>
+            </div>
+            <div class="flex justify-between py-2">
+              <span class="text-slate-400">Year Established</span>
+              <span class="font-semibold text-emerald-400">2026</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href="products.html" class="px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold text-xs transition shadow-lg shadow-lime-400/20">
+            Explore Shoe Catalog
+          </a>
+          <a href="dashboard.html" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs transition">
+            Back to Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="border-t border-slate-800/80 bg-slate-950/90 py-5 mt-10 relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <a href="dashboard.html" class="flex items-center gap-2 hover:opacity-90 transition">
+        <img src="logo.png" alt="Futsalizz Logo" class="futsalizz-transparent-logo w-7 h-7 object-contain" />
+        <span class="font-bold text-slate-200">FUTSALIZZ ADMIN</span>
+        <span>• Matchday Store Operations</span>
+      </a>
+      <p>© 2026 Futsalizz Malaysia. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="wave-effect.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
